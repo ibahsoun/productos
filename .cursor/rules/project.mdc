@@ -1,0 +1,65 @@
+---
+description: ProductOS global conventions — read for every change
+alwaysApply: true
+---
+
+# ProductOS — Project Rules
+
+A full-stack monorepo: a Vite React client, a NestJS API, and a shared types package.
+**Read `design.md` before making any visual decision. It is the source of truth.**
+
+## Monorepo layout
+
+- `client/` — React + Vite + TypeScript. All UI lives here.
+- `server/` — NestJS + TypeScript. All API/business logic/DB access lives here.
+- `packages/shared/` — TypeScript types and enums imported by BOTH client and server. Never duplicate a type across the two apps; put it here.
+- Always state which workspace you are editing. Do not touch `server/` for a UI task or `client/` for an API task unless explicitly told to.
+
+## Shared types (single source of truth)
+
+- Domain enums live in `packages/shared` and are imported everywhere:
+  - `ProductStatus = 'idea' | 'development' | 'testing' | 'production' | 'paused'`
+  - `Priority = 'low' | 'medium' | 'high' | 'urgent'`
+  - `TaskStatus = 'todo' | 'in_progress' | 'review' | 'done'`
+  - `Severity = 'critical' | 'high' | 'medium' | 'low'`
+- Prisma enums must mirror these exact string values.
+
+## Design system (non-negotiable)
+
+- Every visual choice (color, radius, shadow, spacing, typography, motion) comes from `design.md`.
+- **Never hardcode a hex color.** Use Tailwind theme tokens / CSS variables only.
+- Every component must work in BOTH light and dark mode. Verify both.
+- Severity colors are fixed: critical = red, high = orange, medium = yellow, low = blue.
+- Prefer shadcn/ui primitives before writing custom UI.
+- Aesthetic: minimalist, rounded cards, subtle shadows, generous spacing, tasteful glassmorphism, smooth animation. Premium SaaS (Linear / Vercel / Notion / Stripe).
+
+## Client conventions
+
+- Functional components, TypeScript, named exports.
+- Feature code is co-located under `src/features/<module>/` (components, hooks, api).
+- **Data access is always behind hooks in `src/features/<module>/api`** (e.g. `useProducts`). During the mock phase these resolve from `src/data`; later their bodies call the API via the shared axios client. Keep hook signatures stable so swapping the implementation never touches components.
+- Server state → TanStack Query. Local/UI state → Zustand or component state. Don't fetch in components directly.
+- Forms → React Hook Form + Zod.
+- Routing → React Router; dynamic params use `:id`.
+- Do NOT use `next-themes` (Next-only). Theme is a custom `ThemeProvider` toggling a `dark` class + localStorage.
+
+## Server conventions
+
+- One Nest module per resource: `controller` + `service` + `dto/`.
+- Validate ALL input with `class-validator` DTOs. Document every endpoint with `@nestjs/swagger` decorators.
+- All DB access goes through `PrismaService` — no raw queries in controllers.
+- Tenant-scoped data is filtered by `workspaceId`; never return another workspace's rows.
+- Never return password hashes or secrets in any response (use a serializer / explicit select).
+- Auth: global `JwtAuthGuard`; open routes opt out with a `@Public()` decorator.
+
+## Accessibility & quality
+
+- Semantic HTML, keyboard navigation, visible focus rings, `aria-label` on icon-only buttons, sufficient contrast in both themes.
+- Respect `prefers-reduced-motion`.
+- Keep files small and composable. Flag before any file exceeds ~250 lines.
+- Add loading, empty, and error states to every data-driven view.
+
+## Scope discipline
+
+- Do exactly the requested task. Do not refactor unrelated files, rename things, or "improve" code outside scope without asking.
+- If a task is large, propose splitting it rather than producing one giant change.

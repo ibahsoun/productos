@@ -1,0 +1,33 @@
+# ProductOS — dedicated, isolated Postgres for this app ONLY.
+#
+# Deliberately separate from the box's native Postgres (port 5432, ~14 DBs) and the
+# other dockerized PGs (feedback 5433, keycloak 5434). This one binds to 127.0.0.1:5435
+# so it is reachable only from localhost (nginx/pm2 on this host) and never the internet.
+#
+# Bring up:   docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d
+# Logs:       docker compose -f deploy/docker-compose.yml logs -f db
+# Password comes from deploy/.env (POSTGRES_PASSWORD), created at deploy time.
+name: productos
+
+services:
+  db:
+    image: postgres:16
+    container_name: productos-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: productos
+      POSTGRES_USER: productos
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in deploy/.env}
+    ports:
+      # Localhost-only. Host 5435 -> container 5432 (5432/5433/5434 already in use).
+      - "127.0.0.1:5435:5432"
+    volumes:
+      - productos-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U productos -d productos"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  productos-db-data:

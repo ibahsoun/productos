@@ -1,0 +1,27 @@
+{
+  "name": "productos",
+  "version": "0.0.0",
+  "private": true,
+  "description": "ProductOS — product & project management tool for software teams",
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter \"./client\" --filter \"./server\" dev",
+    "dev:client": "pnpm --filter @productos/client dev",
+    "dev:server": "pnpm --filter @productos/server start:dev",
+    "build": "pnpm --filter @productos/shared build && pnpm -r --filter \"./client\" --filter \"./server\" build",
+    "build:shared": "pnpm --filter @productos/shared build",
+    "lint": "pnpm -r lint"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@10.27.0",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "bcrypt",
+      "esbuild",
+      "prisma"
+    ]
+  }
+}

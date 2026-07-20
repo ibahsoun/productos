@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>ProductOS — User Manual (Dark)</title>
+<style>
+  :root {
+    --ink: #e7e9f2; --muted: #9aa1b5; --accent: #8b8bf0; --line: #2a2e3f; --chip: #232738;
+  }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { background: #0f1117; }
+  @page { margin: 0; }
+  main { padding: 56px 52px !important; }
+  * { box-sizing: border-box; }
+  body { font: 15px/1.65 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--ink); margin: 0; }
+  main { max-width: 860px; margin: 0 auto; padding: 48px 40px; }
+  h1 { font-size: 34px; letter-spacing: -0.02em; margin: 0 0 4px; }
+  h2 { font-size: 22px; letter-spacing: -0.01em; margin: 0 0 10px; padding-top: 18px; border-top: 1px solid var(--line); }
+  h3 { font-size: 16px; margin: 22px 0 6px; }
+  p, li { color: var(--ink); }
+  .sub { color: var(--muted); margin: 0 0 6px; }
+  .kbd { background: var(--chip); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; }
+  .tip { background: #1a1f33; border-left: 3px solid var(--accent); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 14px 0; color: #c3c8da; }
+  img.shot { width: 100%; border: 1px solid var(--line); border-radius: 10px; margin: 12px 0 6px; box-shadow: 0 1px 6px rgba(0,0,0,.5); }
+  .caption { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+  section { break-before: page; }
+  section.first, section.no-break { break-before: auto; }
+  .cover { text-align: center; padding: 120px 0 40px; }
+  .cover .logo { display: inline-flex; width: 64px; height: 64px; border-radius: 14px; background: var(--accent); color: #fff; align-items: center; justify-content: center; font-size: 30px; font-weight: 700; margin-bottom: 18px; }
+  .cover h1 { font-size: 42px; }
+  .cover p { color: var(--muted); font-size: 17px; }
+  .toc { columns: 2; column-gap: 40px; margin: 24px 0 0; padding: 0 0 0 20px; }
+  .toc li { margin: 3px 0; }
+  ol.steps { padding-left: 20px; } ol.steps li { margin: 4px 0; }
+  ul.compact { padding-left: 20px; } ul.compact li { margin: 3px 0; }
+  .badge { display: inline-block; background: var(--chip); border-radius: 999px; padding: 1px 10px; font-size: 12px; color: #b9bfd4; margin-right: 4px; }
+  footer { color: var(--muted); font-size: 12.5px; text-align: center; padding: 24px 0 8px; }
+</style>
+</head>
+<body>
+<main>
+
+<div class="cover">
+  <div class="logo">P</div>
+  <h1>ProductOS</h1>
+  <p>User Manual — from product idea to launch, in one workspace.</p>
+  <p class="sub">productos.ibahsoun.com · July 2026</p>
+  <ol class="toc" style="text-align:left">
+    <li>Getting started</li>
+    <li>Dashboard</li>
+    <li>Projects &amp; the product lifecycle</li>
+    <li>Todos</li>
+    <li>Features &amp; version planning</li>
+    <li>Environments</li>
+    <li>Testing &amp; Releases (beta waves)</li>
+    <li>Competitors</li>
+    <li>Marketing &amp; growth offers</li>
+    <li>Meetings</li>
+    <li>Finance</li>
+    <li>Collaborators &amp; invites</li>
+    <li>Design Thinking</li>
+    <li>Tasks &amp; Roadmaps</li>
+    <li>Shared Space (organization)</li>
+    <li>Import / Export project.md</li>
+    <li>AI features</li>
+  </ol>
+</div>
+
+<section>
+  <h2>1 · Getting started</h2>
+  <p>Open <b>productos.ibahsoun.com</b> and sign in, or click <i>Create one</i> to register. Every account gets its own private workspace — your organization — which can hold any number of projects.</p>
+  <img class="shot" src="images-dark/01-sign-in.png" alt="Sign in" />
+  <p class="caption">The sign-in page. Use “Create one” to register a new workspace.</p>
+  <div class="tip">Press <span class="kbd">⌘K</span> (or <span class="kbd">Ctrl K</span>) anywhere to open the command palette — jump to any page or switch the light/dark theme.</div>
+</section>
+
+<section>
+  <h2>2 · Dashboard</h2>
+  <p>Your home page: KPIs, project progress, completed tasks, revenue, recent activity, priority tasks and upcoming deadlines — all pulled live from your workspace.</p>
+  <img class="shot" src="images-dark/02-dashboard.png" alt="Dashboard" />
+  <p class="caption">The dashboard summarizes everything happening across your projects.</p>
+</section>
+
+<section>
+  <h2>3 · Projects &amp; the product lifecycle</h2>
+  <p>The Projects page lists every product you're building, as cards or a table, with search and filters.</p>
+  <img class="shot" src="images-dark/03-projects.png" alt="Projects" />
+  <p class="caption">Card view with status and priority filters. Note the <b>Import .md</b> and <b>New Project</b> buttons.</p>
+  <h3>The lifecycle stepper</h3>
+  <p>Open a project and you'll see its lifecycle at the top:</p>
+  <p><span class="badge">Concept</span> → <span class="badge">Alpha testing</span> → <span class="badge">Beta testing</span> → <span class="badge">Go-to-market</span> → <span class="badge">Release v1.0.0</span> → <span class="badge">v2.0.0…</span></p>
+  <p>One click on the button at the right advances the project to its next stage; once released, each click ships the next version. Use <b>Edit</b> to change name, description, status, priority, stage or dates, and <b>Export .md</b> to download the whole project as a markdown brief.</p>
+  <img class="shot" src="images-dark/04-project-overview.png" alt="Project overview" />
+  <p class="caption">A project in Beta testing: lifecycle stepper, stat cards, tabs, tasks and details.</p>
+</section>
+
+<section>
+  <h2>4 · Todos</h2>
+  <p>A lightweight checklist per project — quicker than full tasks. Type and press <span class="kbd">Enter</span> to add, tick to complete, hover for delete. The header counts what's done.</p>
+  <img class="shot" src="images-dark/05-todos.png" alt="Todos" />
+  <p class="caption">The Todos tab: simple, fast, satisfying.</p>
+</section>
+
+<section>
+  <h2>5 · Features &amp; version planning</h2>
+  <p>Every feature moves through a pipeline: <b>Suggested → Validated → In testing → Shipped</b>. Each card can carry:</p>
+  <ul class="compact">
+    <li><b>Target version</b> (v1.0.0, v1.1.0…) — the strip on top counts features per version and warns in amber when one version holds more than 7, so releases stay focused.</li>
+    <li><b>Environment</b> — how far it's deployed (DEV / UAT / PROD).</li>
+    <li><b>AI-powered</b> flag with an estimated monthly cost — the footer totals your AI running cost, feeding bundle pricing.</li>
+    <li><b>Bundle</b> tag (e.g. Free, Pro) and the idea's <b>source</b> (manual, chatbot, AI, beta feedback).</li>
+  </ul>
+  <img class="shot" src="images-dark/06-features.png" alt="Features" />
+  <p class="caption">The feature pipeline with the version-load strip and AI buttons in the header.</p>
+  <div class="tip">Use the <b>chevron</b> on a card to advance it to the next pipeline stage. The <b>Feature copilot</b>, <b>Suggest features</b> and <b>Bundle split</b> AI helpers are described in section 17.</div>
+</section>
+
+<section>
+  <h2>6 · Environments</h2>
+  <p>One card per environment: a public <b>Testing</b> link (e.g. TestFlight) plus <b>DEV</b>, <b>UAT</b> and <b>PROD</b>. Each holds a URL and an optional demo account — passwords are masked with an eye toggle and one-click copy, handy for handing testers a login.</p>
+  <img class="shot" src="images-dark/07-environments.png" alt="Environments" />
+  <p class="caption">Testing link + DEV/UAT/PROD with credentials per environment.</p>
+</section>
+
+<section>
+  <h2>7 · Testing &amp; Releases — beta waves</h2>
+  <p>The rollout runs in phases: <b>Alpha testers → Beta testers → Pilot release → Go-to-market (v1.0.0)</b>. Inside, you create <b>waves</b>: each wave hands a batch of ~5 core features to a group of testers (the dialog nudges you if you pick more).</p>
+  <ol class="steps">
+    <li>Click <b>New wave</b>, name it, pick the phase and select the features under test.</li>
+    <li>Click <b>Copy feedback link</b> and send it to your testers — no account needed on their side.</li>
+    <li>Their ratings and comments appear under the wave; expand it to read everything.</li>
+  </ol>
+  <img class="shot" src="images-dark/08-beta-releases.png" alt="Beta waves" />
+  <p class="caption">Phase strip, waves with their features, status, notes and the shareable feedback link.</p>
+  <p>What a tester sees when they open your link:</p>
+  <img class="shot" src="images-dark/19-public-feedback.png" alt="Public feedback form" />
+  <p class="caption">The public feedback page: star rating + comment per feature, no sign-in required.</p>
+</section>
+
+<section>
+  <h2>8 · Competitors</h2>
+  <p>Track each competitor's pricing, strengths, weaknesses and feature list. Below the cards, the <b>comparison matrix</b> lines up every feature across you and them — checks where a product has it, dashes where it doesn't — so gaps and differentiators pop out instantly.</p>
+  <img class="shot" src="images-dark/09-competitors.png" alt="Competitors" />
+  <p class="caption">Competitor cards + the auto-built feature/pricing comparison matrix.</p>
+</section>
+
+<section>
+  <h2>9 · Marketing &amp; growth offers</h2>
+  <p>Two sections on one tab:</p>
+  <ul class="compact">
+    <li><b>Campaigns &amp; collaborations</b> — influencers, organizations, content, ads and events. Each item tracks the partner, budget, link and a status you move inline: idea → contacted → agreed → live → done.</li>
+    <li><b>Growth offers</b> — referral and early-bird deals. Two one-click templates get you started: <i>Refer &amp; Earn — 1 free month per referral</i> and <i>First 50 users — top bundle at the lowest price</i>.</li>
+  </ul>
+  <img class="shot" src="images-dark/10-marketing.png" alt="Marketing" />
+  <p class="caption">Campaigns with inline status, growth offers below, and the AI growth tips button.</p>
+</section>
+
+<section>
+  <h2>10 · Meetings</h2>
+  <p>Keep meeting notes with any group — co-founders, marketing, dev team, investors, customers. Each note has a topic, attendees, date and a markdown body; notes group by day and expand in place.</p>
+  <img class="shot" src="images-dark/11-meetings.png" alt="Meetings" />
+  <p class="caption">Project meeting notes grouped by day; click a row to read the full note.</p>
+</section>
+
+<section>
+  <h2>11 · Finance</h2>
+  <p>Track the project's money month by month: <b>investments</b> (angel rounds, grants), <b>revenue</b> and <b>expenses</b>. You get all-time totals with net, a monthly cash-flow chart, a per-month table with running cumulative net (your runway trend), and the full entry list with categories.</p>
+  <img class="shot" src="images-dark/12-finance.png" alt="Finance" />
+  <p class="caption">Totals, monthly cash-flow chart, and the month-by-month breakdown.</p>
+</section>
+
+<section>
+  <h2>12 · Collaborators &amp; invites</h2>
+  <p>Build your product team: invite people as <b>dev / PM / QA / marketing / beta-tester</b> with their terms — <b>equity %</b>, <b>contract $/mo</b>, <b>stipend $/mo</b> or volunteer. Every collaborator gets a personal invite link (copy icon) that opens a public page where they accept or decline; their status flips to <i>active</i> or <i>declined</i> automatically.</p>
+  <img class="shot" src="images-dark/13-collaborators.png" alt="Collaborators" />
+  <p class="caption">The team with roles, terms and status badges.</p>
+  <img class="shot" src="images-dark/20-public-invite.png" alt="Invite page" />
+  <p class="caption">What the invitee sees: the project, their role and terms, and Accept / Decline.</p>
+</section>
+
+<section>
+  <h2>13 · Design Thinking</h2>
+  <p>A guided flow for finding and validating a product idea — best used while a project is in Concept. Five steps (<b>Empathize → Define → Ideate → Prototype → Test</b>), each with practical prompt questions, a notes area that saves automatically, and a “Mark complete” toggle with overall progress on top.</p>
+  <img class="shot" src="images-dark/14-design-thinking.png" alt="Design thinking" />
+  <p class="caption">The five steps with guidance, notes and completion tracking.</p>
+</section>
+
+<section>
+  <h2>14 · Tasks &amp; Roadmaps</h2>
+  <p><b>Tasks</b> is the day-to-day execution view across all projects: a drag-and-drop Kanban board (todo / in progress / review / done), plus list and calendar views, with filters by project, assignee, priority and label.</p>
+  <img class="shot" src="images-dark/15-tasks-board.png" alt="Tasks board" />
+  <p class="caption">Kanban board — drag cards between columns; changes save instantly.</p>
+  <p><b>Roadmaps</b> plans by quarter: milestones with dates, progress and status.</p>
+  <img class="shot" src="images-dark/16-roadmaps.png" alt="Roadmaps" />
+  <p class="caption">Quarter-by-quarter milestones.</p>
+</section>
+
+<section>
+  <h2>15 · Shared Space — your organization</h2>
+  <p>Your workspace is the organization holding all projects. <b>Shared Space</b> (sidebar → Organization) is its cross-project home:</p>
+  <ul class="compact">
+    <li><b>Meetings</b> — organization-wide general meetings with a <b>topic</b> (Vision, Finance, Marketing, Product, Operations) and a topic filter row. Perfect for co-founder syncs that aren't about one project.</li>
+    <li><b>Documents</b> — shared markdown docs (brand guidelines, playbooks…) with tags; click a card to read the full document.</li>
+  </ul>
+  <img class="shot" src="images-dark/17-shared-meetings.png" alt="Shared space meetings" />
+  <p class="caption">Organization meetings with topic filters.</p>
+  <img class="shot" src="images-dark/18-shared-documents.png" alt="Shared documents" />
+  <p class="caption">Shared documents as cards with tags and excerpts.</p>
+</section>
+
+<section>
+  <h2>16 · Import / Export project.md</h2>
+  <h3>Import an existing project</h3>
+  <ol class="steps">
+    <li>On the Projects page click <b>Import .md</b>.</li>
+    <li>Upload (or paste) a <i>project.md</i> / <i>design.md</i>. The <b># title</b> becomes the name, the first paragraph the description, <b>## Features</b> bullets become pipeline features and <b>## Todos</b> checkboxes become todos.</li>
+    <li>The full markdown is preserved as the project brief.</li>
+  </ol>
+  <h3>Export for your coding assistant</h3>
+  <p>On any project, <b>Export .md</b> downloads a complete brief — overview, stage, features (with environments, AI costs, bundles), todos, environments, design-thinking notes, waves and collaborators — ready to paste into <b>Claude Code</b> or Codex as project context. Exports re-import cleanly, so the file doubles as a backup.</p>
+</section>
+
+<section>
+  <h2>17 · AI features</h2>
+  <p>Four AI helpers live inside each project (they need the server's Anthropic key, already configured in production):</p>
+  <ul class="compact">
+    <li><b>Feature copilot</b> (Features tab) — chat about your ideas; concrete features are extracted from your messages as one-click “Add” chips.</li>
+    <li><b>Suggest features</b> (Features tab) — proposes 5–8 new features that don't duplicate what you have; add them individually or all at once.</li>
+    <li><b>Bundle split</b> (Features tab) — suggests how to package features into pricing tiers, using each AI feature's monthly cost as unit economics.</li>
+    <li><b>AI growth tips</b> (Marketing tab) — enter how many users have joined and get tactics like referral rewards and early-bird deals tuned to your progress.</li>
+  </ul>
+  <p>There's also the workspace-wide <b>AI Assistant</b> in the sidebar — a streaming chat for anything product-related, with saved conversations.</p>
+  <div class="tip">AI suggestions are drafts — everything lands as <i>suggested</i> so you stay the editor. Nothing is added without your click.</div>
+</section>
+
+<footer>ProductOS · productos.ibahsoun.com · Manual generated July 2026</footer>
+</main>
+</body>
+</html>

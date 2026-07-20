@@ -1,0 +1,221 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+   Theme tokens — canonical source is DESIGN.md §1.
+   Hex values live here directly; Tailwind tokens reference them via var().
+   ============================================================================ */
+:root {
+  /* ---- Light scheme (derived from the indigo brand) ---- */
+  --background: #ffffff;
+  --foreground: #0b1220;
+  --card: #ffffff;
+  --card-foreground: #0b1220;
+  --popover: #ffffff;
+  --popover-foreground: #0b1220;
+  --primary: #494bd6;
+  --primary-foreground: #ffffff;
+  --secondary: #eceef6;
+  --secondary-foreground: #2f2ebe;
+  --muted: #f4f5f7;
+  --muted-foreground: #5b6472;
+  --accent: #f0f1f6;
+  --accent-foreground: #0b1220;
+  --destructive: #ba1a1a;
+  --destructive-foreground: #ffffff;
+  --warning: #b45309;
+  --success: #047857;
+  --border: #e4e7ec;
+  --input: #e4e7ec;
+  --ring: #494bd6;
+
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --glass-border: rgba(11, 18, 32, 0.08);
+  --ai-glow: rgba(73, 75, 214, 0.12);
+
+  --radius: 0.5rem;
+
+  /* ---- Motion (DESIGN.md §6) — single source of timing so all transitions cohere ---- */
+  --motion-duration: 200ms;       /* default UI transitions (hover, color, underline) */
+  --motion-duration-slow: 420ms;  /* mount/section reveals + drawer enter */
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1); /* gentle ease-out */
+}
+
+.dark {
+  /* ---- Kinetic Forge dark scheme (canonical) ---- */
+  --background: #051424;
+  --foreground: #d4e4fa;
+  --card: #0d1c2d;
+  --card-foreground: #d4e4fa;
+  --popover: #122131;
+  --popover-foreground: #d4e4fa;
+  --primary: #c0c1ff;
+  --primary-foreground: #1000a9;
+  --secondary: #3f465c;
+  --secondary-foreground: #adb4ce;
+  --muted: #122131;
+  --muted-foreground: #908fa0;
+  --accent: #1c2b3c;
+  --accent-foreground: #d4e4fa;
+  --destructive: #93000a;
+  --destructive-foreground: #ffdad6;
+  --warning: #ffb783;
+  --success: #5be0a0;
+  --border: #273647;
+  --input: #273647;
+  --ring: #c0c1ff;
+
+  --glass-bg: rgba(18, 33, 49, 0.7);
+  --glass-border: rgba(212, 228, 250, 0.1);
+  --ai-glow: rgba(192, 193, 255, 0.13);
+}
+
+/* ============================================================================
+   Domain / semantic colors — canonical source is DESIGN.md §2.
+   Product status carries an explicit bg + fg; priority / severity / payment
+   carry a fg only (badges derive a low-sat pill bg from it via color-mix).
+   Chart palette is shared across modes (defined once in :root).
+   ============================================================================ */
+:root {
+  /* Product status (light) */
+  --status-idea-bg: #eef1f6;        --status-idea-fg: #5b6472;
+  --status-development-bg: #e7e7ff; --status-development-fg: #494bd6;
+  --status-testing-bg: #fdeede;     --status-testing-fg: #a54c08; /* AA on testing bg (5.3) */
+  --status-production-bg: #e6f7ef;  --status-production-fg: #047857;
+  --status-paused-bg: #f4f5f7;      --status-paused-fg: #69707e; /* AA on paused bg (5.3) */
+
+  /* Priority (light) — darkened for WCAG AA on the §2 color-mix pill bg (5.3 a11y) */
+  --priority-low: #225cdb;
+  --priority-medium: #a54c08;
+  --priority-high: #b43c0b;
+  --priority-urgent: #c02121;
+
+  /* Severity (light) — darkened for WCAG AA on the color-mix pill bg (5.3 a11y) */
+  --severity-critical: #c02121;
+  --severity-high: #af4209;
+  --severity-medium: #895e03;
+  --severity-low: #225cdb;
+
+  /* Payment status (light) — darkened for WCAG AA on the color-mix pill bg (5.3 a11y) */
+  --payment-paid: #047454;
+  --payment-pending: #a54c08;
+  --payment-overdue: #c02121;
+
+  /* Project status (light) — ADDED: §2 defines none; mirrors product-status hues */
+  --project-planning-bg: #eef1f6;   --project-planning-fg: #5b6472;
+  --project-active-bg: #e7e7ff;     --project-active-fg: #494bd6;
+  --project-onhold-bg: #fdeede;     --project-onhold-fg: #a54c08; /* AA (5.3) */
+  --project-completed-bg: #e6f7ef;  --project-completed-fg: #047857;
+
+  /* Task status (light) — ADDED: §2 defines none; mirrors product-status hues */
+  --task-todo-bg: #eef1f6;          --task-todo-fg: #5b6472;
+  --task-inprogress-bg: #e7e7ff;    --task-inprogress-fg: #494bd6;
+  --task-review-bg: #fdeede;        --task-review-fg: #a54c08; /* AA (5.3) */
+  --task-done-bg: #e6f7ef;          --task-done-fg: #047857;
+
+  /* Roadmap status (light) — ADDED: §2 defines none; mirrors product-status hues */
+  --roadmap-planned-bg: #eef1f6;     --roadmap-planned-fg: #5b6472;
+  --roadmap-inprogress-bg: #e7e7ff;  --roadmap-inprogress-fg: #494bd6;
+  --roadmap-shipped-bg: #e6f7ef;     --roadmap-shipped-fg: #047857;
+
+  /* Chart palette (shared across modes) */
+  --chart-1: #8083ff;
+  --chart-2: #c0c1ff;
+  --chart-3: #5be0a0;
+  --chart-4: #ffb783;
+  --chart-5: #7fb0ff;
+  --chart-6: #b07cff;
+  --chart-7: #ff9ecb;
+}
+
+.dark {
+  /* Product status (dark) */
+  --status-idea-bg: rgba(144, 143, 160, 0.16);        --status-idea-fg: #c7c4d7;
+  --status-development-bg: rgba(128, 131, 255, 0.18);  --status-development-fg: #c0c1ff;
+  --status-testing-bg: rgba(255, 183, 131, 0.18);      --status-testing-fg: #ffb783;
+  --status-production-bg: rgba(91, 224, 160, 0.18);    --status-production-fg: #5be0a0;
+  --status-paused-bg: rgba(144, 143, 160, 0.12);       --status-paused-fg: #908fa0;
+
+  /* Priority (dark) */
+  --priority-low: #8fb8ff;
+  --priority-medium: #ffd27a;
+  --priority-high: #ff9d5c;
+  --priority-urgent: #ffb4ab;
+
+  /* Severity — FIXED mapping (dark) */
+  --severity-critical: #ffb4ab;
+  --severity-high: #ffb783;
+  --severity-medium: #ffd27a;
+  --severity-low: #8fb8ff;
+
+  /* Payment status (dark) */
+  --payment-paid: #5be0a0;
+  --payment-pending: #ffd27a;
+  --payment-overdue: #ffb4ab;
+
+  /* Project status (dark) */
+  --project-planning-bg: rgba(144, 143, 160, 0.16);   --project-planning-fg: #c7c4d7;
+  --project-active-bg: rgba(128, 131, 255, 0.18);     --project-active-fg: #c0c1ff;
+  --project-onhold-bg: rgba(255, 183, 131, 0.18);     --project-onhold-fg: #ffb783;
+  --project-completed-bg: rgba(91, 224, 160, 0.18);   --project-completed-fg: #5be0a0;
+
+  /* Task status (dark) */
+  --task-todo-bg: rgba(144, 143, 160, 0.16);          --task-todo-fg: #c7c4d7;
+  --task-inprogress-bg: rgba(128, 131, 255, 0.18);    --task-inprogress-fg: #c0c1ff;
+  --task-review-bg: rgba(255, 183, 131, 0.18);        --task-review-fg: #ffb783;
+  --task-done-bg: rgba(91, 224, 160, 0.18);           --task-done-fg: #5be0a0;
+
+  /* Roadmap status (dark) */
+  --roadmap-planned-bg: rgba(144, 143, 160, 0.16);    --roadmap-planned-fg: #c7c4d7;
+  --roadmap-inprogress-bg: rgba(128, 131, 255, 0.18); --roadmap-inprogress-fg: #c0c1ff;
+  --roadmap-shipped-bg: rgba(91, 224, 160, 0.18);     --roadmap-shipped-fg: #5be0a0;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+}
+
+/* ============================================================================
+   Motion utilities — GPU-friendly (opacity/transform only). Timing comes from the
+   --motion-* tokens so durations stay coherent app-wide. Disabled under
+   prefers-reduced-motion by the global guard below.
+   ============================================================================ */
+@layer utilities {
+  /* Section fade + slide-up on mount. Add `style={{ animationDelay }}` to stagger. */
+  .animate-section {
+    animation: section-in var(--motion-duration-slow) var(--motion-ease) both;
+  }
+}
+
+@keyframes section-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
