@@ -56,7 +56,7 @@ export class AssistantController {
   @ApiOperation({
     summary: 'Send a message and stream the model reply as Server-Sent Events.',
     description:
-      'Appends the user message, streams Anthropic deltas as `data: {"type":"delta","text":...}` ' +
+      'Appends the user message, streams Gemini deltas as `data: {"type":"delta","text":...}` ' +
       'events (with leading `meta` and trailing `done`), and persists the completed assistant ' +
       'message. Returns `text/event-stream`.',
   })

@@ -166,7 +166,7 @@ function LinkedView({
           {sync.isPending ? 'Syncing…' : 'Sync now'}
         </Button>
         <Button
-          variant="outline"
+          variant="secondary"
           onClick={() => sync.mutate({ force: true })}
           disabled={sync.isPending}
           title="Re-run task generation even if the file hasn't changed"

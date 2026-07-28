@@ -21,7 +21,7 @@ export interface FeatureChatResponse {
 
 /**
  * POST /projects/:id/ai/suggest-features → 5-8 new feature ideas from the model.
- * 503 (ANTHROPIC_API_KEY unset) surfaces as a friendly config-hint toast.
+ * 503 (GEMINI_API_KEY unset) surfaces as a friendly config-hint toast.
  */
 export function useSuggestFeatures(projectId: string) {
   const toast = useToast();

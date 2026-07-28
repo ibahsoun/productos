@@ -5,7 +5,7 @@ import { ProjectAiService } from './project-ai.service';
 /**
  * Project-scoped AI helpers (suggest-features, bundle-split, feature-chat).
  * PrismaService comes from the global PrismaModule; ConfigService from the global
- * ConfigModule — the Anthropic key never leaves the server.
+ * ConfigModule — the Gemini key never leaves the server.
  */
 @Module({
   controllers: [ProjectAiController],

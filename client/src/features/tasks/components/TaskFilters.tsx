@@ -3,6 +3,7 @@ import { Search } from 'lucide-react';
 import type { Priority, Project, TeamMember } from '@productos/shared';
 import { PRIORITIES } from '@productos/shared';
 import { Input } from '@/components/ui/input';
+import { useCurrentMember } from '@/features/team/api/useTeam';
 import { humanize } from '../lib/labels';
 
 export interface TaskFilterState {
@@ -36,6 +37,7 @@ interface TaskFiltersProps {
  */
 export function TaskFilters({ value, onChange, projects, members, labels }: TaskFiltersProps) {
   const set = (patch: Partial<TaskFilterState>) => onChange({ ...value, ...patch });
+  const currentMember = useCurrentMember();
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
@@ -68,6 +70,7 @@ export function TaskFilters({ value, onChange, projects, members, labels }: Task
         onChange={(assigneeId) => set({ assigneeId })}
       >
         <option value="all">All assignees</option>
+        {currentMember && <option value={currentMember.id}>Assigned to me</option>}
         {members.map((m) => (
           <option key={m.id} value={m.id}>
             {m.name}

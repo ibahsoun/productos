@@ -8,6 +8,8 @@ import { PRIORITIES, TASK_STATUSES } from '@productos/shared';
 import { Dialog } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
+import { useCurrentMember } from '@/features/team/api/useTeam';
 import { humanize, TASK_STATUS_META } from '../lib/labels';
 import { useCreateTask } from '../api/useTaskMutations';
 
@@ -39,11 +41,14 @@ interface NewTaskDialogProps {
 /** "New Task" dialog (RHF + Zod). Persists via useCreateTask → survives navigation. */
 export function NewTaskDialog({ open, onClose, projects, members, defaultProjectId }: NewTaskDialogProps) {
   const createTask = useCreateTask();
+  const currentMember = useCurrentMember();
   const lockedProject = defaultProjectId ? projects.find((p) => p.id === defaultProjectId) : undefined;
   const {
     register,
     handleSubmit,
     reset,
+    setValue,
+    watch,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -161,14 +166,27 @@ export function NewTaskDialog({ open, onClose, projects, members, defaultProject
         </div>
 
         <Field label="Assignee">
-          <Select {...register('assigneeId')}>
-            <option value="">Unassigned</option>
-            {members.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name}
-              </option>
-            ))}
-          </Select>
+          <div className="flex items-center gap-2">
+            <Select {...register('assigneeId')} className="flex-1">
+              <option value="">Unassigned</option>
+              {members.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </Select>
+            {currentMember && watch('assigneeId') !== currentMember.id && (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                className="shrink-0"
+                onClick={() => setValue('assigneeId', currentMember.id, { shouldDirty: true })}
+              >
+                Assign to me
+              </Button>
+            )}
+          </div>
         </Field>
 
         <div className="grid grid-cols-2 gap-4">
@@ -214,11 +232,16 @@ function Field({
 
 // forwardRef so RHF's register() ref reaches the underlying <select> — without it
 // the field is never registered and submits as undefined.
-const Select = forwardRef<HTMLSelectElement, ComponentProps<'select'>>((props, ref) => (
-  <select
-    ref={ref}
-    className="flex h-9 w-full rounded border border-input bg-transparent px-3 text-sm text-foreground outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--ring)_30%,transparent)]"
-    {...props}
-  />
-));
+const Select = forwardRef<HTMLSelectElement, ComponentProps<'select'>>(
+  ({ className, ...props }, ref) => (
+    <select
+      ref={ref}
+      className={cn(
+        'flex h-9 w-full rounded border border-input bg-transparent px-3 text-sm text-foreground outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--ring)_30%,transparent)]',
+        className,
+      )}
+      {...props}
+    />
+  ),
+);
 Select.displayName = 'Select';

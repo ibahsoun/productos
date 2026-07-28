@@ -8,9 +8,11 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Markdown } from '@/components/Markdown';
+import { cn } from '@/lib/utils';
 import { PriorityBadge, TaskStatusBadge } from '@/components/ui/status-badge';
 import { humanize, TASK_STATUS_META } from '../lib/labels';
 import { useUpdateTask, useDeleteTask } from '../api/useTaskMutations';
+import { useCurrentMember } from '@/features/team/api/useTeam';
 
 interface TaskDetailSheetProps {
   task: Task | null;
@@ -31,6 +33,7 @@ const toDateInput = (iso?: string) => (iso ? format(parseISO(iso), 'yyyy-MM-dd')
 export function TaskDetailSheet({ task, open, onClose, members, projectName }: TaskDetailSheetProps) {
   const updateTask = useUpdateTask();
   const deleteTask = useDeleteTask();
+  const currentMember = useCurrentMember();
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   // Local buffers for the free-text fields (committed on blur). Discrete fields
@@ -149,17 +152,31 @@ export function TaskDetailSheet({ task, open, onClose, members, projectName }: T
         </div>
 
         <Field label="Assignee">
-          <Select
-            value={task.assigneeId ?? ''}
-            onChange={(e) => commit({ assigneeId: e.target.value || undefined })}
-          >
-            <option value="">Unassigned</option>
-            {members.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name}
-              </option>
-            ))}
-          </Select>
+          <div className="flex items-center gap-2">
+            <Select
+              value={task.assigneeId ?? ''}
+              onChange={(e) => commit({ assigneeId: e.target.value || undefined })}
+              className="flex-1"
+            >
+              <option value="">Unassigned</option>
+              {members.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </Select>
+            {currentMember && task.assigneeId !== currentMember.id && (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                className="shrink-0"
+                onClick={() => commit({ assigneeId: currentMember.id })}
+              >
+                Assign to me
+              </Button>
+            )}
+          </div>
         </Field>
 
         <div className="grid grid-cols-2 gap-4">
@@ -299,11 +316,16 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-const Select = forwardRef<HTMLSelectElement, ComponentProps<'select'>>((props, ref) => (
-  <select
-    ref={ref}
-    className="flex h-9 w-full rounded border border-input bg-transparent px-3 text-sm text-foreground outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--ring)_30%,transparent)]"
-    {...props}
-  />
-));
+const Select = forwardRef<HTMLSelectElement, ComponentProps<'select'>>(
+  ({ className, ...props }, ref) => (
+    <select
+      ref={ref}
+      className={cn(
+        'flex h-9 w-full rounded border border-input bg-transparent px-3 text-sm text-foreground outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--ring)_30%,transparent)]',
+        className,
+      )}
+      {...props}
+    />
+  ),
+);
 Select.displayName = 'Select';

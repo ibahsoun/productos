@@ -72,17 +72,21 @@ export function Topbar() {
         type="button"
         aria-label="Open command palette"
         onClick={openCommandPalette}
-        className="group flex h-9 max-w-md flex-1 items-center gap-2 rounded border border-input bg-background/40 px-3 text-sm text-muted-foreground transition-colors hover:border-ring/60 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+        className="group flex h-9 min-w-0 max-w-md flex-1 items-center gap-2 rounded border border-input bg-background/40 px-3 text-sm text-muted-foreground transition-colors hover:border-ring/60 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
       >
         <Search className="size-4 shrink-0" />
-        <span className="flex-1 text-left">Search products, tasks, or members…</span>
+        <span className="flex-1 truncate text-left">
+          {/* Short label on mobile so the field never wraps or overflows the header. */}
+          <span className="sm:hidden">Search…</span>
+          <span className="hidden sm:inline">Search products, tasks, or members…</span>
+        </span>
         <kbd className="hidden items-center gap-0.5 rounded border border-border px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground sm:inline-flex">
           ⌘K
         </kbd>
       </button>
 
       {/* Right actions */}
-      <div className="ml-auto flex items-center gap-0.5">
+      <div className="ml-auto flex items-center gap-3">
         <IconButton label="Notifications" to="/notifications">
           <Bell />
         </IconButton>

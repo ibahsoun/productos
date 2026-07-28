@@ -8,7 +8,7 @@ import { ErrorState } from '@/components/ErrorState';
 import { ViewToggle } from '@/components/ViewToggle';
 import { useTasks } from '@/features/tasks/api/useTasks';
 import { useProjects } from '@/features/projects/api/useProjects';
-import { useTeamMembers } from '@/features/team/api/useTeam';
+import { useAssignableMembers, useTeamMembers } from '@/features/team/api/useTeam';
 import { TaskFilters, EMPTY_TASK_FILTERS } from './components/TaskFilters';
 import { TaskListView } from './components/TaskListView';
 import { KanbanBoard } from './components/KanbanBoard';
@@ -22,8 +22,12 @@ export function TasksPage() {
   const tasks = useTasks();
   const projects = useProjects();
   const team = useTeamMembers();
+  // Team directory plus "me" — so you can always assign a task to yourself and see
+  // your name on it, even when your account isn't in the (mock) directory.
+  const members = useAssignableMembers();
 
-  const [view, setView] = useState<View>('list');
+  // Default to the Kanban board when opening Tasks.
+  const [view, setView] = useState<View>('kanban');
   const [filters, setFilters] = useState(EMPTY_TASK_FILTERS);
   const [newOpen, setNewOpen] = useState(false);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
@@ -34,9 +38,9 @@ export function TasksPage() {
   }, [projects.data]);
 
   const memberName = useMemo(() => {
-    const map = new Map((team.data ?? []).map((m) => [m.id, m.name]));
+    const map = new Map(members.map((m) => [m.id, m.name]));
     return (id: string) => map.get(id) ?? 'Unassigned';
-  }, [team.data]);
+  }, [members]);
 
   const labelOptions = useMemo(() => {
     const set = new Set<string>();
@@ -94,7 +98,7 @@ export function TasksPage() {
         value={filters}
         onChange={setFilters}
         projects={projects.data ?? []}
-        members={team.data ?? []}
+        members={members}
         labels={labelOptions}
       />
 
@@ -150,14 +154,14 @@ export function TasksPage() {
         open={newOpen}
         onClose={() => setNewOpen(false)}
         projects={projects.data ?? []}
-        members={team.data ?? []}
+        members={members}
       />
 
       <TaskDetailSheet
         task={selectedTask}
         open={selectedTask !== null}
         onClose={() => setSelectedTaskId(null)}
-        members={team.data ?? []}
+        members={members}
         projectName={projectName}
       />
     </div>

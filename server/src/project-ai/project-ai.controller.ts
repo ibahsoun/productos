@@ -35,7 +35,7 @@ export class ProjectAiController {
   @ApiOperation({ summary: 'Ask the AI for 5-8 new feature ideas for the project.' })
   @ApiOkResponse({ type: SuggestFeaturesResponseDto })
   @ApiNotFoundResponse({ description: 'No such project in this workspace.' })
-  @ApiServiceUnavailableResponse({ description: 'ANTHROPIC_API_KEY is not configured.' })
+  @ApiServiceUnavailableResponse({ description: 'AI is not configured (no API key or ADC credentials).' })
   @ApiBadGatewayResponse({ description: 'The AI returned an unusable response.' })
   suggestFeatures(
     @CurrentUser('workspaceId') workspaceId: string,
@@ -49,7 +49,7 @@ export class ProjectAiController {
   @ApiOperation({ summary: 'Ask the AI for pricing bundles + code-splitting suggestions (markdown).' })
   @ApiOkResponse({ type: BundleSplitResponseDto })
   @ApiNotFoundResponse({ description: 'No such project in this workspace.' })
-  @ApiServiceUnavailableResponse({ description: 'ANTHROPIC_API_KEY is not configured.' })
+  @ApiServiceUnavailableResponse({ description: 'AI is not configured (no API key or ADC credentials).' })
   @ApiBadGatewayResponse({ description: 'The AI returned an unusable response.' })
   bundleSplit(
     @CurrentUser('workspaceId') workspaceId: string,
@@ -63,7 +63,7 @@ export class ProjectAiController {
   @ApiOperation({ summary: 'Ask the AI for growth & pricing tactics tailored to the project (markdown).' })
   @ApiOkResponse({ type: GrowthTipsResponseDto })
   @ApiNotFoundResponse({ description: 'No such project in this workspace.' })
-  @ApiServiceUnavailableResponse({ description: 'ANTHROPIC_API_KEY is not configured.' })
+  @ApiServiceUnavailableResponse({ description: 'AI is not configured (no API key or ADC credentials).' })
   @ApiBadGatewayResponse({ description: 'The AI returned an unusable response.' })
   growthTips(
     @CurrentUser('workspaceId') workspaceId: string,
@@ -78,7 +78,7 @@ export class ProjectAiController {
   @ApiOperation({ summary: 'Product-copilot chat that also extracts feature ideas from the last user message.' })
   @ApiOkResponse({ type: FeatureChatResponseDto })
   @ApiNotFoundResponse({ description: 'No such project in this workspace.' })
-  @ApiServiceUnavailableResponse({ description: 'ANTHROPIC_API_KEY is not configured.' })
+  @ApiServiceUnavailableResponse({ description: 'AI is not configured (no API key or ADC credentials).' })
   @ApiBadGatewayResponse({ description: 'The AI returned an unusable response.' })
   featureChat(
     @CurrentUser('workspaceId') workspaceId: string,

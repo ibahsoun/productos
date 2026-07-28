@@ -9,9 +9,10 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import Anthropic from '@anthropic-ai/sdk';
+import type { GoogleGenAI } from '@google/genai';
 import { Priority, TaskStatus, type GithubIntegration } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { createGemini, GEMINI_CONFIG_HINT, GEMINI_PRO, toGeminiGatewayError } from '../ai/gemini';
 import { TasksService } from '../tasks/tasks.service';
 import { fetchFile, fetchRepo, GithubApiError } from './github-api';
 import { decryptToken, encryptToken } from './token-crypto';
@@ -22,7 +23,6 @@ import type {
   GithubSyncResultDto,
 } from './dto/github-view.dto';
 
-const DEFAULT_MODEL = 'claude-opus-4-8';
 const MAX_TOKENS = 8192;
 const DEFAULT_FILE_PATH = 'business-requirements.md';
 const REQUIREMENTS_EXCERPT_LIMIT = 24_000;
@@ -47,7 +47,7 @@ interface ExtractedTask {
 @Injectable()
 export class GithubService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(GithubService.name);
-  private readonly anthropic: Anthropic | null;
+  private readonly gemini: GoogleGenAI | null;
   private readonly model: string;
   private readonly tokenSecret: string;
   private readonly pollIntervalMs: number;
@@ -59,11 +59,11 @@ export class GithubService implements OnModuleInit, OnModuleDestroy {
     private readonly tasks: TasksService,
     config: ConfigService,
   ) {
-    const apiKey = config.get<string>('ANTHROPIC_API_KEY');
-    this.model = config.get<string>('ANTHROPIC_MODEL') ?? DEFAULT_MODEL;
-    this.anthropic = apiKey ? new Anthropic({ apiKey }) : null;
-    if (!this.anthropic) {
-      this.logger.warn('ANTHROPIC_API_KEY is not set — GitHub task generation will return 503.');
+    const setup = createGemini(config, GEMINI_PRO);
+    this.gemini = setup.client;
+    this.model = setup.model;
+    if (!this.gemini) {
+      this.logger.warn(`AI is not configured (${GEMINI_CONFIG_HINT}) — GitHub task generation will return 503.`);
     }
     this.tokenSecret =
       config.get<string>('GITHUB_TOKEN_SECRET') ?? config.get<string>('JWT_ACCESS_SECRET') ?? '';
@@ -245,7 +245,7 @@ export class GithubService implements OnModuleInit, OnModuleDestroy {
 
   /** Background poll: sync every integration whose file changed; errors are recorded, never thrown. */
   private async pollAll(): Promise<void> {
-    if (this.polling || !this.anthropic) return;
+    if (this.polling || !this.gemini) return;
     this.polling = true;
     try {
       const integrations = await this.prisma.githubIntegration.findMany();
@@ -278,10 +278,8 @@ export class GithubService implements OnModuleInit, OnModuleDestroy {
     project: { name: string; description: string },
     existingTitles: string[],
   ): Promise<ExtractedTask[]> {
-    if (!this.anthropic) {
-      throw new ServiceUnavailableException(
-        'AI is not configured — set ANTHROPIC_API_KEY in server/.env',
-      );
+    if (!this.gemini) {
+      throw new ServiceUnavailableException(`AI is not configured — ${GEMINI_CONFIG_HINT}`);
     }
 
     const excerpt =
@@ -341,26 +339,24 @@ export class GithubService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
-  /** One non-streaming completion; returns the concatenated text blocks. */
+  /** One non-streaming completion in JSON mode; returns the reply text. */
   private async complete(system: string, prompt: string): Promise<string> {
-    if (!this.anthropic) {
-      throw new ServiceUnavailableException(
-        'AI is not configured — set ANTHROPIC_API_KEY in server/.env',
-      );
+    if (!this.gemini) {
+      throw new ServiceUnavailableException(`AI is not configured — ${GEMINI_CONFIG_HINT}`);
     }
     try {
-      const response = await this.anthropic.messages.create({
+      const response = await this.gemini.models.generateContent({
         model: this.model,
-        max_tokens: MAX_TOKENS,
-        system,
-        messages: [{ role: 'user', content: prompt }],
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        config: {
+          systemInstruction: system,
+          maxOutputTokens: MAX_TOKENS,
+          responseMimeType: 'application/json',
+        },
       });
-      return response.content
-        .filter((block): block is Anthropic.TextBlock => block.type === 'text')
-        .map((block) => block.text)
-        .join('');
+      return response.text ?? '';
     } catch (err) {
-      throw toAiGatewayError(err);
+      throw toGeminiGatewayError(err);
     }
   }
 
@@ -455,27 +451,6 @@ function toFetchErrorMessage(err: unknown, integration: GithubIntegration): stri
     }
   }
   return `Could not fetch ${integration.filePath} from ${repo}.`;
-}
-
-/** Friendly 502 for an Anthropic SDK error, never leaking internals. */
-function toAiGatewayError(err: unknown): BadGatewayException {
-  if (err instanceof Anthropic.AuthenticationError) {
-    return new BadGatewayException(
-      'The configured Anthropic API key was rejected — check ANTHROPIC_API_KEY.',
-    );
-  }
-  if (err instanceof Anthropic.RateLimitError) {
-    return new BadGatewayException('The AI service is rate-limited right now — try again shortly.');
-  }
-  if (err instanceof Anthropic.APIError) {
-    if (err.message.toLowerCase().includes('credit balance')) {
-      return new BadGatewayException(
-        'The Anthropic account is out of credits — add credits in the Anthropic Console (Plans & Billing) to re-enable AI.',
-      );
-    }
-    return new BadGatewayException('The AI service returned an error — please try again.');
-  }
-  return new BadGatewayException('The AI request could not be completed.');
 }
 
 /** Strip ```json fences and pull the first '['..last ']' slice; null when unparseable. */

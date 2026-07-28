@@ -6,11 +6,17 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import Anthropic from '@anthropic-ai/sdk';
+import type { GoogleGenAI } from '@google/genai';
 import { PrismaService } from '../prisma/prisma.service';
+import {
+  createGemini,
+  GEMINI_CONFIG_HINT,
+  GEMINI_FLASH,
+  toGeminiContents,
+  toGeminiGatewayError,
+} from '../ai/gemini';
 import type { FeatureChatMessageDto } from './dto/feature-chat.dto';
 
-const DEFAULT_MODEL = 'claude-sonnet-4-6';
 const MAX_TOKENS = 2048;
 const BRIEF_EXCERPT_LIMIT = 4000;
 
@@ -20,25 +26,25 @@ export interface FeatureSuggestion {
 }
 
 /**
- * Project-scoped AI helpers (non-streaming). The Anthropic key lives only here,
+ * Project-scoped AI helpers (non-streaming). The Gemini key lives only here,
  * server-side; every endpoint builds its context from Prisma rows scoped to the
  * caller's workspace. Nothing is persisted — the client decides what to keep.
  */
 @Injectable()
 export class ProjectAiService {
   private readonly logger = new Logger(ProjectAiService.name);
-  private readonly anthropic: Anthropic | null;
+  private readonly gemini: GoogleGenAI | null;
   private readonly model: string;
 
   constructor(
     private readonly prisma: PrismaService,
     config: ConfigService,
   ) {
-    const apiKey = config.get<string>('ANTHROPIC_API_KEY');
-    this.model = config.get<string>('ANTHROPIC_MODEL') ?? DEFAULT_MODEL;
-    this.anthropic = apiKey ? new Anthropic({ apiKey }) : null;
-    if (!this.anthropic) {
-      this.logger.warn('ANTHROPIC_API_KEY is not set — project AI endpoints will return 503.');
+    const setup = createGemini(config, GEMINI_FLASH);
+    this.gemini = setup.client;
+    this.model = setup.model;
+    if (!this.gemini) {
+      this.logger.warn(`AI is not configured (${GEMINI_CONFIG_HINT}) — project AI endpoints will return 503.`);
     }
   }
 
@@ -162,44 +168,43 @@ export class ProjectAiService {
 
   // --- model plumbing -------------------------------------------------------
 
-  /** One non-streaming completion; returns the concatenated text blocks. */
+  /** One non-streaming completion; returns the reply text. */
   private async complete(
     system: string,
     prompt: string | Array<{ role: 'user' | 'assistant'; content: string }>,
+    json = false,
   ): Promise<string> {
-    if (!this.anthropic) {
-      throw new ServiceUnavailableException(
-        'AI is not configured — set ANTHROPIC_API_KEY in server/.env',
-      );
+    if (!this.gemini) {
+      throw new ServiceUnavailableException(`AI is not configured — ${GEMINI_CONFIG_HINT}`);
     }
     const messages = typeof prompt === 'string' ? [{ role: 'user' as const, content: prompt }] : prompt;
     try {
-      const response = await this.anthropic.messages.create({
+      const response = await this.gemini.models.generateContent({
         model: this.model,
-        max_tokens: MAX_TOKENS,
-        system,
-        messages,
+        contents: toGeminiContents(messages),
+        config: {
+          systemInstruction: system,
+          maxOutputTokens: MAX_TOKENS,
+          ...(json ? { responseMimeType: 'application/json' } : {}),
+        },
       });
-      return response.content
-        .filter((block): block is Anthropic.TextBlock => block.type === 'text')
-        .map((block) => block.text)
-        .join('');
+      return response.text ?? '';
     } catch (err) {
-      throw toGatewayError(err);
+      throw toGeminiGatewayError(err);
     }
   }
 
-  /** Run the completion, parse; on parse failure retry ONCE, then 502. */
+  /** Run the completion (JSON mode), parse; on parse failure retry ONCE, then 502. */
   private async completeJsonWithRetry<T>(
     system: string,
     prompt: string | Array<{ role: 'user' | 'assistant'; content: string }>,
     parse: (raw: string) => T | null,
   ): Promise<T> {
-    const first = parse(await this.complete(system, prompt));
+    const first = parse(await this.complete(system, prompt, true));
     if (first !== null) return first;
 
     this.logger.warn('AI reply was not parseable JSON — retrying once.');
-    const second = parse(await this.complete(system, prompt));
+    const second = parse(await this.complete(system, prompt, true));
     if (second !== null) return second;
 
     throw new BadGatewayException(
@@ -306,28 +311,6 @@ export class ProjectAiService {
 
     return lines.join('\n');
   }
-}
-
-/** Friendly 502 for an Anthropic SDK error, never leaking internals. */
-function toGatewayError(err: unknown): BadGatewayException {
-  if (err instanceof Anthropic.AuthenticationError) {
-    return new BadGatewayException(
-      'The configured Anthropic API key was rejected — check ANTHROPIC_API_KEY.',
-    );
-  }
-  if (err instanceof Anthropic.RateLimitError) {
-    return new BadGatewayException('The AI service is rate-limited right now — try again shortly.');
-  }
-  if (err instanceof Anthropic.APIError) {
-    // Billing exhaustion arrives as a 400 invalid_request_error — surface it clearly.
-    if (err.message.toLowerCase().includes('credit balance')) {
-      return new BadGatewayException(
-        'The Anthropic account is out of credits — add credits in the Anthropic Console (Plans & Billing) to re-enable AI.',
-      );
-    }
-    return new BadGatewayException('The AI service returned an error — please try again.');
-  }
-  return new BadGatewayException('The AI request could not be completed.');
 }
 
 /** Strip ```json fences and pull the first '['..last ']' slice; null when unparseable. */
